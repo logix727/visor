@@ -1336,4 +1336,6 @@
     <string name="toolkit_ready_sub">Теперь приложения могут использовать экран и движение очков.</string>
     <string name="app_language">Язык приложения</string>
     <string name="app_language_system">Язык телефона</string>
+    <string name="phone_colors">Цвета телефона</string>
+    <string name="phone_colors_sub">Visor берёт цвета из обоев</string>
 </resources>

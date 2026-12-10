@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import android.os.LocaleList
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -12,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.macedonga.visor.R
+import com.macedonga.visor.core.design.PhoneColors
 import com.macedonga.visor.ui.VisorIcons
 
 /** The languages Visor's screens come in, each named in itself; "" follows the phone. */
@@ -60,4 +62,12 @@ fun AppLanguageRow() {
             onDismiss = { picking = false },
         )
     }
+}
+
+/** Settings' switch for the wallpaper's colours (Material You) in place of Visor's black and white. */
+@Composable
+fun PhoneColorsRow() {
+    val context = LocalContext.current
+    val on by PhoneColors.state(context).collectAsState()
+    ToggleRow(stringResource(R.string.phone_colors), on, { PhoneColors.set(context, it) }, sub = stringResource(R.string.phone_colors_sub))
 }

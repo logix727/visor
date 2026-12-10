@@ -1,34 +1,97 @@
 package com.macedonga.visor.core.design
 
+import android.content.Context
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
-/** The one theme. */
+/**
+ * The one theme. Black and white, or with [PhoneColors] on, the wallpaper's colours (Material You). Dark either way:
+ * the screens, the glasses' renders and the photo viewer are drawn for a dark canvas.
+ */
 @Composable
 fun VisorTheme(
-    colors: VisorColors = VisorColors(),
+    colors: VisorColors? = null,
     typography: VisorTypography = VisorTypography(),
     content: @Composable () -> Unit,
 ) {
+    val context = LocalContext.current
+    val phone by PhoneColors.state(context).collectAsState()
+    // The configuration changes with the wallpaper, so the scheme is read again then.
+    val configuration = LocalConfiguration.current
+    val dynamic = remember(phone, configuration) { if (phone) dynamicDarkColorScheme(context) else null }
+    val resolved = colors ?: dynamic?.toVisorColors() ?: VisorColors()
     CompositionLocalProvider(
-        LocalVisorColors provides colors,
+        LocalVisorColors provides resolved,
         LocalVisorTypography provides typography,
     ) {
-        MaterialTheme(
-            colorScheme = colors.toMaterialScheme(),
+        MaterialExpressiveTheme(
+            colorScheme = dynamic?.copy(background = resolved.canvas) ?: resolved.toMaterialScheme(),
+            motionScheme = MotionScheme.expressive(),
             typography = typography.toMaterialTypography(),
         ) {
             // No Surface at the root: without this, ripples take Material's black.
-            CompositionLocalProvider(LocalContentColor provides colors.textPrimary, content = content)
+            CompositionLocalProvider(LocalContentColor provides resolved.textPrimary, content = content)
         }
     }
 }
+
+/** Whether Visor takes the phone's wallpaper colours; off keeps Visor's own black and white. Kept on the phone. */
+object PhoneColors {
+    private const val PREFS = "appearance"
+    private const val KEY = "phone_colors"
+    private val on = MutableStateFlow(false)
+
+    @Volatile
+    private var read = false
+
+    fun state(context: Context): StateFlow<Boolean> {
+        if (!read) synchronized(this) {
+            if (!read) {
+                on.value = prefs(context).getBoolean(KEY, false)
+                read = true
+            }
+        }
+        return on
+    }
+
+    fun set(context: Context, value: Boolean) {
+        state(context)
+        on.value = value
+        prefs(context).edit().putBoolean(KEY, value).apply()
+    }
+
+    private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+}
+
+/** Visor's tokens from a Material You scheme: tonal surfaces for the greys, primary for the action colour. */
+private fun ColorScheme.toVisorColors() = VisorColors(
+    canvas = surfaceContainerLowest,
+    surface = surfaceContainerLow,
+    raised = surfaceContainer,
+    control = surfaceContainerHighest,
+    hairline = onSurface.copy(alpha = 0.08f),
+    textPrimary = onSurface,
+    textSecondary = onSurfaceVariant,
+    textTertiary = outline,
+    accent = primary,
+    onAccent = onPrimary,
+)
 
 /** Read the tokens as `Visor.colors`, `Visor.type` and so on. */
 object Visor {

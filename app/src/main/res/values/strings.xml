@@ -1296,4 +1296,6 @@
     <string name="toolkit_ready_sub">Apps can use your glasses\' screen and motion now.</string>
     <string name="app_language">App language</string>
     <string name="app_language_system">Phone\'s language</string>
+    <string name="phone_colors">Phone colours</string>
+    <string name="phone_colors_sub">Visor takes its colours from your wallpaper</string>
 </resources>

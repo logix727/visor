@@ -20,6 +20,9 @@ data class VisorColors(
     val lightWarm: Color = Color(0xFFFFD2A1),
     val lightNeutral: Color = Color(0xFFFFF1E2),
     val lightCold: Color = Color(0xFFAFC2FF),
+    /** What a chosen switch, chip or button is filled with, and the ink on it: white and black unless the phone's colours are on. */
+    val accent: Color = Color(0xFFFFFFFF),
+    val onAccent: Color = Color(0xFF000000),
 )
 
 val LocalVisorColors = staticCompositionLocalOf { VisorColors() }

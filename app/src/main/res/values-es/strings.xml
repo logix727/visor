@@ -1217,6 +1217,8 @@
     <string name="toolkit_ready_sub">Las apps ya pueden usar la pantalla y el movimiento de tus gafas.</string>
     <string name="app_language">Idioma de la app</string>
     <string name="app_language_system">Idioma del móvil</string>
+    <string name="phone_colors">Colores del móvil</string>
+    <string name="phone_colors_sub">Visor toma los colores del fondo de pantalla</string>
     <string name="settings_kit_network_lan_ask">¿Abrir a la red local?</string>
     <string name="settings_kit_network_lan_warning">Cualquier dispositivo de esta Wi-Fi llegará a la puerta. Nada va cifrado: los tokens, las fotos y las transcripciones viajan en claro. Úsalo solo en una red de confianza y desactívalo al terminar.</string>
     <string name="settings_kit_network_lan_confirm">Abrir</string>

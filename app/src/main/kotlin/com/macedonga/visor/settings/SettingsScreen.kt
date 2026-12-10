@@ -290,6 +290,7 @@ fun SettingsScreen(open: (NavKey) -> Unit, model: SettingsViewModel = hiltViewMo
                     Column(Modifier.padding(top = 14.dp)) {
                         NavRow(VisorIcons.Code, stringResource(R.string.advanced_title), pluralStringResource(R.plurals.advanced_group_sum_changed, all.size, all.size, changed), onClick = { open(AdvancedKey) })
                         AppLanguageRow()
+                        PhoneColorsRow()
                         val last by model.backups.last.collectAsStateWithLifecycle()
                         NavRow(
                             VisorIcons.Archive, stringResource(R.string.backup_title),
